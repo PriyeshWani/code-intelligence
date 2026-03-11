@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧠 Code Intelligence</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+      min-height: 100vh;
+      color: #e0e0e0;
+      padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 24px; }
+    h1 {
+      font-size: 2rem;
+      background: linear-gradient(90deg, #00d4ff, #7b2fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle { color: #888; font-size: 0.9rem; }
+    
+    .input-section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .input-row { display: flex; gap: 12px; }
+    
+    .ask-input {
+      flex: 1;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: #fff;
+      font-size: 1rem;
+    }
+    .ask-input:focus { outline: none; border-color: #7b2fff; }
+    
+    select {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 10px 16px;
+      color: #fff;
+    }
+    
+    .btn {
+      background: linear-gradient(135deg, #7b2fff, #00d4ff);
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.5; }
+    
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+    
+    .panel {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-weight: 600;
+    }
+    
+    .result-content {
+      background: rgba(0,0,0,0.2);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 200px;
+      white-space: pre-wrap;
+      font-family: 'SF Mono', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    
+    .steps { display: flex; flex-direction: column; gap: 8px; }
+    
+    .step {
+      background: rgba(0,0,0,0.2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .step-icon { font-size: 1.1rem; }
+    .step.cache_check { border-left: 3px solid #10b981; }
+    .step.exploring { border-left: 3px solid #f59e0b; }
+    .step.synthesis { border-left: 3px solid #6366f1; }
+    .step.direct_answer { border-left: 3px solid #00d4ff; }
+    
+    .memory-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    
+    .stat {
+      background: rgba(0,0,0,0.2);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #7b2fff;
+    }
+    
+    .stat-label { font-size: 0.75rem; color: #888; }
+    
+    .classification {
+      background: rgba(123, 47, 255, 0.1);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    
+    .classification-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+    
+    .tag {
+      background: rgba(255,255,255,0.1);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+    }
+    .tag.scope-small { background: rgba(16, 185, 129, 0.3); }
+    .tag.scope-medium { background: rgba(245, 158, 11, 0.3); }
+    .tag.scope-large { background: rgba(239, 68, 68, 0.3); }
+    .tag.scope-architectural { background: rgba(168, 85, 247, 0.3); }
+    
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 200px;
+      color: #666;
+    }
+    .empty-icon { font-size: 2rem; margin-bottom: 12px; }
+    
+    .search-section {
+      margin-top: 20px;
+    }
+    
+    .search-input {
+      width: 100%;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    
+    .search-results {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    
+    .search-result {
+      padding: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.85rem;
+    }
+    .search-result-path { color: #7b2fff; font-family: monospace; }
+    .search-result-summary { color: #888; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧠 Code Intelligence</h1>
+      <p class="subtitle">Ask questions about your codebase with intelligent routing & memory</p>
+    </header>
+    
+    <div class="input-section">
+      <div class="input-row">
+        <input type="text" class="ask-input" id="askInput" placeholder="Ask about your codebase... (e.g., 'How does authentication work?')">
+        <select id="strategy">
+          <option value="auto">Auto Routing</option>
+          <option value="local-first">Local First</option>
+          <option value="cheapest">Cheapest</option>
+          <option value="quality">Quality</option>
+        </select>
+        <button class="btn" id="askBtn" onclick="ask()">🔍 Ask</button>
+      </div>
+    </div>
+    
+    <div class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <span>📝</span> Response
+        </div>
+        <div id="classification"></div>
+        <div class="result-content" id="result">
+          <div class="empty-state">
+            <div class="empty-icon">💡</div>
+            <div>Ask a question to explore your codebase</div>
+          </div>
+        </div>
+      </div>
+      
+      <div>
+        <div class="panel" style="margin-bottom: 16px;">
+          <div class="panel-header">
+            <span>📊</span> Execution Steps
+          </div>
+          <div class="steps" id="steps">
+            <div class="empty-state" style="height: 100px;">
+              <div>Steps will appear here</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <div class="panel-header">
+            <span>🧠</span> Memory Graph
+          </div>
+          <div class="memory-stats" id="memoryStats">
+            <div class="stat"><div class="stat-value">-</div><div class="stat-label">Nodes</div></div>
+            <div class="stat"><div class="stat-value">-</div><div class="stat-label">Summaries</div></div>
+            <div class="stat"><div class="stat-value">-</div><div class="stat-label">Edges</div></div>
+          </div>
+          
+          <div class="search-section">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search memory..." onkeyup="searchMemory()">
+            <div class="search-results" id="searchResults"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    async function ask() {
+      const request = document.getElementById('askInput').value.trim();
+      if (!request) return;
+      
+      const strategy = document.getElementById('strategy').value;
+      document.getElementById('askBtn').disabled = true;
+      document.getElementById('result').innerHTML = '<div style="color:#888;">Thinking...</div>';
+      document.getElementById('steps').innerHTML = '';
+      document.getElementById('classification').innerHTML = '';
+      
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ request, strategy })
+        });
+        
+        const data = await res.json();
+        
+        // Show classification
+        if (data.classification) {
+          const c = data.classification;
+          document.getElementById('classification').innerHTML = `
+            <div class="classification">
+              <div class="classification-row">
+                <span class="tag scope-${c.scope}">${c.scope}</span>
+                <span class="tag">${c.type}</span>
+                <span class="tag">complexity: ${c.complexity}/10</span>
+                ${c.requiresExploration ? '<span class="tag" style="background:rgba(245,158,11,0.3);">needs exploration</span>' : ''}
+                ${c.likelyAreas?.length ? `<span class="tag">areas: ${c.likelyAreas.join(', ')}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }
+        
+        // Show steps
+        if (data.steps) {
+          document.getElementById('steps').innerHTML = data.steps.map(s => {
+            let icon = '📋';
+            let text = s.type;
+            
+            if (s.type === 'cache_check') {
+              icon = '🔍';
+              text = `Cache: ${s.explored?.length || 0} cached, ${s.unexplored?.length || 0} to explore`;
+            } else if (s.type === 'exploring') {
+              icon = '🔬';
+              text = `Exploring: ${s.area} (${s.model})`;
+            } else if (s.type === 'exploration_complete') {
+              icon = '✅';
+              text = `Explored ${s.results?.length} areas`;
+            } else if (s.type === 'synthesis') {
+              icon = '🧠';
+              text = `Synthesizing (${s.model})`;
+            } else if (s.type === 'direct_answer') {
+              icon = '⚡';
+              text = `Direct answer (${s.model})`;
+            }
+            
+            return `<div class="step ${s.type}"><span class="step-icon">${icon}</span>${text}</div>`;
+          }).join('');
+        }
+        
+        // Show result
+        document.getElementById('result').innerText = data.result || data.error || 'No result';
+        
+        // Refresh memory stats
+        loadMemoryStats();
+        
+      } catch (err) {
+        document.getElementById('result').innerText = 'Error: ' + err.message;
+      }
+      
+      document.getElementById('askBtn').disabled = false;
+    }
+    
+    async function loadMemoryStats() {
+      try {
+        const res = await fetch('/api/memory/stats');
+        const stats = await res.json();
+        document.getElementById('memoryStats').innerHTML = `
+          <div class="stat"><div class="stat-value">${stats.nodes || 0}</div><div class="stat-label">Nodes</div></div>
+          <div class="stat"><div class="stat-value">${stats.summaries || 0}</div><div class="stat-label">Summaries</div></div>
+          <div class="stat"><div class="stat-value">${stats.edges || 0}</div><div class="stat-label">Edges</div></div>
+        `;
+      } catch (e) {}
+    }
+    
+    let searchTimeout;
+    async function searchMemory() {
+      clearTimeout(searchTimeout);
+      const query = document.getElementById('searchInput').value.trim();
+      
+      if (!query) {
+        document.getElementById('searchResults').innerHTML = '';
+        return;
+      }
+      
+      searchTimeout = setTimeout(async () => {
+        try {
+          const res = await fetch('/api/memory/search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query })
+          });
+          const results = await res.json();
+          
+          document.getElementById('searchResults').innerHTML = results.length 
+            ? results.map(r => `
+                <div class="search-result">
+                  <div class="search-result-path">${r.path}</div>
+                  <div class="search-result-summary">${r.summary?.slice(0, 100)}...</div>
+                </div>
+              `).join('')
+            : '<div style="color:#666;padding:12px;">No results</div>';
+        } catch (e) {}
+      }, 300);
+    }
+    
+    document.getElementById('askInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') ask();
+    });
+    
+    loadMemoryStats();
+  </script>
+</body>
+</html>

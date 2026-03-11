@@ -1,0 +1,14 @@
+{
+  "name": "code-intelligence-orchestrator",
+  "version": "1.0.0",
+  "description": "Intelligent code analysis orchestrator with multi-model routing and memory graph",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  }
+}

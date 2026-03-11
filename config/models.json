@@ -1,0 +1,98 @@
+{
+  "models": {
+    "ollama-llama3": {
+      "id": "ollama-llama3",
+      "name": "Llama 3 (Local)",
+      "endpoint": "http://localhost:11434/v1",
+      "model": "llama3",
+      "tier": "free",
+      "speed": "medium",
+      "capability": "moderate",
+      "type": "local",
+      "enabled": true
+    },
+    "ollama-mistral": {
+      "id": "ollama-mistral",
+      "name": "Mistral (Local)",
+      "endpoint": "http://localhost:11434/v1",
+      "model": "mistral",
+      "tier": "free",
+      "speed": "fast",
+      "capability": "basic",
+      "type": "local",
+      "enabled": true
+    },
+    "groq-llama70b": {
+      "id": "groq-llama70b",
+      "name": "Groq Llama 70B",
+      "endpoint": "https://api.groq.com/openai/v1",
+      "model": "llama3-70b-8192",
+      "apiKey": "${GROQ_API_KEY}",
+      "tier": "cheap",
+      "speed": "fast",
+      "capability": "advanced",
+      "type": "cloud",
+      "enabled": false
+    },
+    "anthropic-haiku": {
+      "id": "anthropic-haiku",
+      "name": "Claude Haiku",
+      "endpoint": "https://api.anthropic.com/v1",
+      "model": "claude-3-haiku-20240307",
+      "apiKey": "${ANTHROPIC_API_KEY}",
+      "tier": "cheap",
+      "speed": "fast",
+      "capability": "basic",
+      "type": "cloud",
+      "enabled": false
+    },
+    "anthropic-sonnet": {
+      "id": "anthropic-sonnet",
+      "name": "Claude Sonnet",
+      "endpoint": "https://api.anthropic.com/v1",
+      "model": "claude-sonnet-4-20250514",
+      "apiKey": "${ANTHROPIC_API_KEY}",
+      "tier": "medium",
+      "speed": "medium",
+      "capability": "moderate",
+      "type": "cloud",
+      "enabled": false
+    },
+    "anthropic-opus": {
+      "id": "anthropic-opus",
+      "name": "Claude Opus",
+      "endpoint": "https://api.anthropic.com/v1",
+      "model": "claude-opus-4-20250514",
+      "apiKey": "${ANTHROPIC_API_KEY}",
+      "tier": "expensive",
+      "speed": "slow",
+      "capability": "advanced",
+      "type": "cloud",
+      "enabled": false
+    },
+    "openai-gpt4": {
+      "id": "openai-gpt4",
+      "name": "GPT-4 Turbo",
+      "endpoint": "https://api.openai.com/v1",
+      "model": "gpt-4-turbo-preview",
+      "apiKey": "${OPENAI_API_KEY}",
+      "tier": "expensive",
+      "speed": "medium",
+      "capability": "advanced",
+      "type": "cloud",
+      "enabled": false
+    }
+  },
+  "routing": {
+    "exploration": {
+      "preferLocal": true,
+      "maxCost": "cheap"
+    },
+    "synthesis": {
+      "minCapability": "moderate"
+    },
+    "classification": {
+      "model": "cheapest"
+    }
+  }
+}

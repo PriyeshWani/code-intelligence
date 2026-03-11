@@ -1,0 +1,17 @@
+{
+  "name": "mcp-code-memory",
+  "version": "1.0.0",
+  "description": "MCP server for code memory graph - persistent knowledge store for codebase understanding",
+  "main": "src/index.js",
+  "bin": {
+    "mcp-code-memory": "./src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "keywords": ["mcp", "code", "memory", "graph", "knowledge-base"]
+}

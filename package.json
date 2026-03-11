@@ -1,0 +1,18 @@
+{
+  "name": "code-intelligence",
+  "version": "1.0.0",
+  "description": "Intelligent code analysis system with multi-model routing, DAG exploration, and persistent memory graph",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "start": "node packages/orchestrator/src/server.js",
+    "dev": "node --watch packages/orchestrator/src/server.js",
+    "mcp": "node packages/mcp-code-memory/src/index.js",
+    "docker:build": "docker build -t code-intelligence .",
+    "docker:run": "docker run -p 3001:3001 -v $(pwd):/app/repo code-intelligence"
+  },
+  "keywords": ["code-intelligence", "llm", "orchestrator", "memory-graph", "mcp"],
+  "license": "MIT"
+}
